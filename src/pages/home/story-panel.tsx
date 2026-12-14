@@ -17,7 +17,13 @@ export function StoryPanel({ banner, index, total }: { banner: Banner; index: nu
   if (banner.theme === 'dark') {
     return (
       <section className="relative h-full w-full overflow-hidden bg-ink text-white">
-        <motion.img src={banner.image_url} alt="" style={{ scale: imageScale, y: imageY }} className="absolute inset-x-0 -top-[15%] h-[115%] w-full object-cover object-[50%_12%]" />
+        <motion.img
+          src={banner.image_url || '/images/editorial-look.jpg'}
+          alt=""
+          style={{ scale: imageScale, y: imageY }}
+          className="absolute inset-x-0 -top-[15%] h-[115%] w-full object-cover object-[50%_12%]"
+          onError={(e) => { e.currentTarget.src = '/images/editorial-look.jpg'; }}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-ink/10" />
         <div className="page-wrap relative flex h-full flex-col justify-end pb-16 sm:pb-20">
           <StoryText banner={banner} counter={counter} light />
@@ -32,7 +38,13 @@ export function StoryPanel({ banner, index, total }: { banner: Banner; index: nu
   return (
     <section className={cn('grain relative grid h-full w-full grid-rows-[1.1fr_1fr] overflow-hidden md:grid-cols-2 md:grid-rows-1', pink ? 'bg-blush-300' : 'bg-cream')}>
       <div className={cn('relative overflow-hidden', reversed && 'md:order-2')}>
-        <motion.img src={banner.image_url} alt="" style={{ scale: imageScale, y: imageY }} className="absolute inset-x-0 -top-[15%] h-[115%] w-full object-cover object-[50%_30%]" />
+        <motion.img
+          src={banner.image_url || '/images/product-stilllife.jpg'}
+          alt=""
+          style={{ scale: imageScale, y: imageY }}
+          className="absolute inset-x-0 -top-[15%] h-[115%] w-full object-cover object-[50%_30%]"
+          onError={(e) => { e.currentTarget.src = '/images/product-stilllife.jpg'; }}
+        />
       </div>
       <div className="relative flex flex-col justify-center px-6 py-8 sm:px-12 lg:px-20">
         <StoryText banner={banner} counter={counter} />

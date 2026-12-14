@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useCategories, useProducts } from '@/hooks/queries';
 import { ProductCard } from '@/components/store/product-card';
 import { SplitReveal } from '@/components/motion/reveal';
@@ -43,25 +43,42 @@ export default function CatalogPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream pb-24 pt-28">
-      <div className="page-wrap">
+    <div className="relative min-h-screen overflow-hidden bg-cream pb-24 pt-28">
+      <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-blush-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 top-40 h-80 w-80 rounded-full bg-sand-100/80 blur-3xl" />
+
+      <div className="page-wrap relative">
         <motion.p key={`eyebrow-${category}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="eyebrow text-blush-700">
           {current ? 'Categoría' : 'Tienda'}
         </motion.p>
         <SplitReveal key={category} as="h1" text={current?.name ?? 'Toda la tienda'} className="display mt-2 text-[clamp(3rem,9vw,8rem)]" />
-        {current?.description && <p className="mt-2 max-w-lg text-ink/60">{current.description}</p>}
+        <p className="mt-3 max-w-lg text-ink/60">
+          {current?.description ?? 'Piezas elegidas con cariño: ropa, beauty y accesorios para verte y sentirte increíble.'}
+        </p>
 
-        <div className="sticky top-20 z-30 -mx-2 mt-8 flex flex-col gap-3 rounded-[28px] bg-cream/85 p-2 backdrop-blur-xl md:flex-row md:items-center md:justify-between">
+        <div className="sticky top-20 z-30 -mx-2 mt-8 flex flex-col gap-3 rounded-[28px] bg-cream/85 p-2 shadow-[0_12px_40px_-28px_rgba(31,21,25,0.35)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
           <div className="no-scrollbar flex gap-2 overflow-x-auto">
-            {[{ slug: '', name: 'Todo' }, ...categories].map((c) => (
+            {[{ slug: '', name: 'Todo', image_url: null as string | null }, ...categories].map((c) => (
               <button
                 key={c.slug || 'all'}
                 type="button"
                 onClick={() => setParam('categoria', c.slug)}
-                className={cn('relative shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors', category === c.slug ? 'text-white' : 'bg-white text-ink/70 hover:text-ink')}
+                className={cn(
+                  'relative flex shrink-0 items-center gap-2 rounded-full py-2.5 pl-2.5 pr-5 text-sm font-semibold transition-colors',
+                  category === c.slug ? 'text-white' : 'bg-white text-ink/70 hover:text-ink',
+                )}
               >
                 {category === c.slug && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-                <span className="relative">{c.name}</span>
+                <span className="relative flex items-center gap-2">
+                  {'image_url' in c && c.image_url ? (
+                    <img src={c.image_url} alt="" className="h-7 w-7 rounded-full object-cover ring-1 ring-white/40" />
+                  ) : (
+                    <span className={cn('grid h-7 w-7 place-items-center rounded-full text-[10px]', category === c.slug ? 'bg-white/15' : 'bg-blush-100 text-blush-700')}>
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                  {c.name}
+                </span>
               </button>
             ))}
           </div>
@@ -79,13 +96,22 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-sm text-ink/50">{isLoading ? 'Cargando…' : `${products.length} productos`}</p>
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <p className="text-sm text-ink/50">{isLoading ? 'Cargando…' : `${products.length} producto${products.length === 1 ? '' : 's'}`}</p>
+          {!isLoading && products.some((p) => p.is_new) && (
+            <p className="hidden text-xs font-semibold uppercase tracking-[0.18em] text-blush-700 sm:block">Hay piezas nuevas esta semana</p>
+          )}
+        </div>
 
         <motion.div layout className="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {isLoading
               ? Array.from({ length: 8 }).map((_, i) => (
-                  <div key={`s-${i}`} className="aspect-[3/4] animate-pulse rounded-[28px] bg-blush-100" />
+                  <div key={`s-${i}`} className="space-y-3">
+                    <div className="aspect-[3/4] animate-pulse rounded-[28px] bg-blush-100" />
+                    <div className="h-3 w-1/3 animate-pulse rounded-full bg-blush-100" />
+                    <div className="h-4 w-2/3 animate-pulse rounded-full bg-blush-100" />
+                  </div>
                 ))
               : products.map((product, i) => (
                   <motion.div
@@ -95,8 +121,9 @@ export default function CatalogPage() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ delay: Math.min(i * 0.05, 0.4), duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    className={cn(i === 0 && !category && !debounced && 'md:col-span-2 md:row-span-1')}
                   >
-                    <ProductCard product={product} priority={i < 4} />
+                    <ProductCard product={product} priority={i < 4} className={i === 0 && !category && !debounced ? 'md:max-w-none' : undefined} />
                   </motion.div>
                 ))}
           </AnimatePresence>
@@ -106,6 +133,7 @@ export default function CatalogPage() {
           <div className="py-24 text-center">
             <p className="display text-4xl">Nada por aquí… todavía</p>
             <p className="mt-2 text-ink/60">Prueba con otra búsqueda o categoría.</p>
+            <button type="button" onClick={() => navigate('/tienda')} className="btn-dark mt-8">Ver toda la tienda</button>
           </div>
         )}
       </div>

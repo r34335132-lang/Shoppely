@@ -12,6 +12,8 @@ import { useCart } from '@/providers/cart';
 import { useAuth } from '@/providers/auth';
 import { cn } from '@/lib/utils';
 
+const FALLBACK = '/images/product-stilllife.jpg';
+
 export function useFavorites() {
   const { profile } = useAuth();
   const userId = profile && !profile.id.startsWith('demo-') ? profile.id : null;
@@ -35,12 +37,16 @@ export function ProductCard({ product, className, priority = false }: { product:
   const { add, open } = useCart();
   const { ids, toggle } = useFavorites();
   const [hover, setHover] = useState(false);
+  const [broken, setBroken] = useState(false);
   const price = unitPrice(product, null, currency, rate);
   const compare = compareAtPrice(product, currency, rate);
   const stock = totalStock(product);
   const discount = compare && compare > price ? Math.round((1 - price / compare) * 100) : 0;
   const isFav = ids.includes(product.id);
   const singleVariant = product.variants.length === 1 ? product.variants[0] : null;
+  const swatches = product.variants.filter((v) => v.color_hex).slice(0, 4);
+  const primary = broken ? FALLBACK : (product.images[0] ?? FALLBACK);
+  const secondary = !broken && product.images[1] ? product.images[1] : null;
 
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -57,18 +63,19 @@ export function ProductCard({ product, className, priority = false }: { product:
       whileTap={{ scale: 0.985 }}
     >
       <Link href={`/producto/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-[28px] bg-blush-100">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-[28px] bg-blush-100 shadow-[0_18px_40px_-28px_rgba(31,21,25,0.45)] transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_28px_50px_-24px_rgba(135,68,82,0.35)]">
           <motion.img
-            src={product.images[0] ?? '/images/product-stilllife.jpg'}
+            src={primary}
             alt={product.name}
             loading={priority ? 'eager' : 'lazy'}
             className="absolute inset-0 h-full w-full object-cover"
             animate={{ scale: hover ? 1.08 : 1 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            onError={() => setBroken(true)}
           />
-          {product.images[1] && (
+          {secondary && (
             <motion.img
-              src={product.images[1]}
+              src={secondary}
               alt=""
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover"
@@ -78,9 +85,11 @@ export function ProductCard({ product, className, priority = false }: { product:
             />
           )}
 
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/25 via-ink/5 to-transparent" />
+
           <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-            {product.is_new && <span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider">Nuevo</span>}
-            {discount > 0 && <span className="rounded-full bg-blush-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">-{discount}%</span>}
+            {product.is_new && <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm backdrop-blur">Nuevo</span>}
+            {discount > 0 && <span className="rounded-full bg-berry-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">-{discount}%</span>}
             {stock === 0 && <span className="rounded-full bg-ink px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Agotado</span>}
           </div>
 
@@ -88,7 +97,7 @@ export function ProductCard({ product, className, priority = false }: { product:
             type="button"
             whileTap={{ scale: 0.8 }}
             onClick={(e) => { e.preventDefault(); void toggle(product.id); }}
-            className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur"
+            className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur"
             aria-label={isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'}
           >
             <motion.span key={String(isFav)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}>
@@ -99,11 +108,11 @@ export function ProductCard({ product, className, priority = false }: { product:
           {stock > 0 && (
             <div className="absolute inset-x-3 bottom-3 translate-y-0 transition-transform duration-500 lg:translate-y-[130%] lg:group-hover:translate-y-0">
               {singleVariant ? (
-                <button type="button" onClick={quickAdd} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider backdrop-blur transition hover:bg-ink hover:text-white">
+                <button type="button" onClick={quickAdd} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur transition hover:bg-ink hover:text-white">
                   <Plus className="h-4 w-4" /> Agregar
                 </button>
               ) : (
-                <span className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider backdrop-blur">
+                <span className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur">
                   Elegir {product.variants[0]?.size ? 'talla' : 'tono'}
                 </span>
               )}
@@ -111,19 +120,37 @@ export function ProductCard({ product, className, priority = false }: { product:
           )}
         </div>
 
-        <div className="mt-4 flex items-start justify-between gap-3 px-1">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink/45">{product.category?.name ?? product.brand}</p>
-            <h3 className="mt-0.5 truncate text-[15px] font-semibold">{product.name}</h3>
-            {product.rating_count > 0 && (
-              <p className="mt-1 flex items-center gap-1 text-xs text-ink/55">
-                <Star className="h-3 w-3 fill-blush-500 text-blush-500" /> {product.rating_avg.toFixed(1)} ({product.rating_count})
-              </p>
-            )}
+        <div className="mt-4 space-y-1.5 px-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/45">{product.category?.name ?? product.brand}</p>
+              <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight">{product.name}</h3>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="text-[15px] font-bold tabular">{format(price)}</p>
+              {discount > 0 && <p className="text-xs text-ink/40 line-through tabular">{format(compare)}</p>}
+            </div>
           </div>
-          <div className="shrink-0 text-right">
-            <p className="text-[15px] font-bold">{format(price)}</p>
-            {discount > 0 && <p className="text-xs text-ink/40 line-through">{format(compare)}</p>}
+
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            {product.rating_count > 0 ? (
+              <p className="flex items-center gap-1 text-xs text-ink/55">
+                <Star className="h-3 w-3 fill-blush-500 text-blush-500" /> {product.rating_avg.toFixed(1)}
+                <span className="text-ink/35">({product.rating_count})</span>
+              </p>
+            ) : (
+              <span />
+            )}
+            {swatches.length > 0 && (
+              <div className="flex items-center gap-1" aria-hidden="true">
+                {swatches.map((v) => (
+                  <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/10" style={{ background: v.color_hex ?? undefined }} />
+                ))}
+                {product.variants.filter((v) => v.color_hex).length > 4 && (
+                  <span className="text-[10px] font-semibold text-ink/40">+{product.variants.filter((v) => v.color_hex).length - 4}</span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </Link>

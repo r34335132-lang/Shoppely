@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
 import {
   ArrowDownLeft, ArrowLeft, ArrowUpRight, Camera, ChevronUp, Clock, History, Lock, Minus, MoreHorizontal, PauseCircle, Percent, Plus,
-  ScanBarcode, Search, ShoppingBag, Trash2, UserRound, Wallet, X,
+  ScanBarcode, Search, ShoppingBag, Tag, Trash2, UserRound, Wallet, X,
 } from 'lucide-react';
 import { useAuth } from '@/providers/auth';
 import { useSettings } from '@/hooks/queries';
@@ -22,11 +22,11 @@ import { Logo } from '@/components/brand/logo';
 import { ConfirmProvider, Thumb, useConfirm } from '@/components/panel/kit';
 import { CameraScanner, useBarcodeWedge } from '@/components/panel/scanner';
 import { CashMoveModal, CloseCashModal, OpenCashModal } from '@/components/panel/cash-forms';
-import { resolveCart, totals, useParked, type CartLine, type Customer, type Discount } from './state';
-import { CustomerModal, DiscountModal, ParkedModal, RecentSheet, VariantPicker } from './dialogs';
+import { lineKey, resolveCart, totals, useParked, type CartLine, type Customer, type Discount } from './state';
+import { CommonItemModal, CustomerModal, DiscountModal, ParkedModal, RecentSheet, VariantPicker } from './dialogs';
 import { PayModal, type DraftPayment } from './pay';
 
-type Dialog = null | 'scan' | 'discount' | 'customer' | 'parked' | 'recent' | 'pay' | 'in' | 'out' | 'close' | 'menu';
+type Dialog = null | 'scan' | 'discount' | 'customer' | 'parked' | 'recent' | 'pay' | 'in' | 'out' | 'close' | 'menu' | 'common';
 
 export default function PosPage() {
   return (
@@ -62,7 +62,10 @@ function Pos() {
 
   const lines = useMemo(() => resolveCart(cart, products, currency, rate), [cart, products, currency, rate]);
   const sum = totals(lines, discount);
-  const qtyOf = (variantId: string) => cart.find((l) => l.variantId === variantId)?.qty ?? 0;
+  const qtyOf = (variantId: string) => {
+    const line = cart.find((l) => l.kind !== 'custom' && l.variantId === variantId);
+    return line && line.kind !== 'custom' ? line.qty : 0;
+  };
 
   const q = useDeferredValue(query.trim().toLowerCase());
   const grid = useMemo(() => products.filter((p) => {
@@ -80,8 +83,20 @@ function Pos() {
       return;
     }
     beep('scan');
-    setCart((c) => (current ? c.map((l) => (l.variantId === variant.id ? { ...l, qty: l.qty + qty } : l)) : [...c, { variantId: variant.id, qty }]));
+    setCart((c) => {
+      const hit = c.find((l) => l.kind !== 'custom' && l.variantId === variant.id);
+      if (hit && hit.kind !== 'custom') return c.map((l) => (l === hit ? { ...hit, qty: hit.qty + qty } : l));
+      return [...c, { kind: 'variant', variantId: variant.id, qty }];
+    });
     setLastAdded(variant.id);
+  };
+
+  const addCommon = (item: { name: string; unit: number; qty: number }) => {
+    const id = `common-${Date.now()}`;
+    beep('scan');
+    setCart((c) => [...c, { kind: 'custom', id, name: item.name, unit: item.unit, qty: item.qty }]);
+    setLastAdded(id);
+    toast.success(`${item.name} agregado`);
   };
 
   const tapProduct = (p: AdminProduct) => {
@@ -103,14 +118,27 @@ function Pos() {
 
   useBarcodeWedge((code) => { addByCode(code); }, !!session && dialog === null && !picking);
 
-  const setQty = (variantId: string, qty: number) => {
-    const line = lines.find((l) => l.variantId === variantId);
-    if (line && qty > line.variant.stock) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'p') return;
+      if (!session || picking || dialog === 'pay') return;
+      e.preventDefault();
+      setDialog('common');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [session, picking, dialog]);
+
+  const setQty = (key: string, qty: number) => {
+    const line = lines.find((l) => l.key === key);
+    if (line && !line.isCustom && line.maxStock !== undefined && qty > line.maxStock) {
       beep('error');
-      toast.error(`Solo hay ${line.variant.stock} disponibles`);
+      toast.error(`Solo hay ${line.maxStock} disponibles`);
       return;
     }
-    setCart((c) => (qty <= 0 ? c.filter((l) => l.variantId !== variantId) : c.map((l) => (l.variantId === variantId ? { ...l, qty } : l))));
+    setCart((c) => (qty <= 0
+      ? c.filter((l) => lineKey(l) !== key)
+      : c.map((l) => (lineKey(l) === key ? { ...l, qty } : l))));
   };
 
   const reset = () => {
@@ -151,7 +179,11 @@ function Pos() {
       const order = await createPosSale({
         channel: 'pos',
         currency,
-        items: cart.map((l) => ({ variant_id: l.variantId, quantity: l.qty })),
+        items: cart.map((l) => (
+          l.kind === 'custom'
+            ? { name: l.name, unit_price: l.unit, quantity: l.qty }
+            : { variant_id: l.variantId, quantity: l.qty }
+        )),
         customer_name: customer.name || undefined,
         customer_phone: customer.phone || undefined,
         payment_method: methods.size > 1 ? 'mixed' : payments[0].method,
@@ -238,6 +270,9 @@ function Pos() {
           />
           {query && <button type="button" onClick={() => setQuery('')} className="absolute right-2 grid h-8 w-8 place-items-center rounded-full hover:bg-ink/5" aria-label="Limpiar"><X className="h-4 w-4" /></button>}
         </label>
+        <button type="button" onClick={() => setDialog('common')} className="hidden h-12 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold ring-1 ring-ink/10 sm:flex" title="Artículo común (Ctrl+P)">
+          <Tag className="h-4 w-4" /> Art. común
+        </button>
         <button type="button" onClick={() => setDialog('scan')} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-white hover:bg-blush-700" aria-label="Escanear con cámara"><Camera className="h-5 w-5" /></button>
         <div className="hidden shrink-0 rounded-full bg-ink/[0.05] p-1 sm:flex">
           {(['MXN', 'USD'] as Currency[]).map((c) => (
@@ -269,6 +304,7 @@ function Pos() {
                     <p className="text-sm font-bold">{profile.full_name}</p>
                     <p className="text-xs text-ink/50">Caja abierta desde {session ? new Date(session.opened_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : ''}</p>
                   </div>
+                  <MenuItem icon={Tag} label="Artículo común" onClick={() => setDialog('common')} className="sm:hidden" />
                   <MenuItem icon={History} label="Ventas del turno" onClick={() => setDialog('recent')} />
                   <MenuItem icon={PauseCircle} label={`En espera (${parked.length})`} onClick={() => setDialog('parked')} className="md:hidden" />
                   <MenuItem icon={ArrowDownLeft} label="Entrada de efectivo" onClick={() => setDialog('in')} />
@@ -390,6 +426,7 @@ function Pos() {
       </div>
 
       <VariantPicker product={picking} currency={currency} rate={rate} inCart={qtyOf} onClose={() => setPicking(null)} onPick={(v) => { addVariant(picking!, v); setPicking(null); }} />
+      <CommonItemModal open={dialog === 'common'} currency={currency} onAdd={addCommon} onClose={() => setDialog(null)} />
       <CameraScanner open={dialog === 'scan'} onClose={() => setDialog(null)} onDetect={(code) => { addByCode(code); }} continuous title="Escanear productos" />
       <DiscountModal open={dialog === 'discount'} current={discount} subtotal={sum.subtotal} currency={currency} onApply={setDiscount} onClose={() => setDialog(null)} />
       <CustomerModal open={dialog === 'customer'} current={customer} onSave={setCustomer} onClose={() => setDialog(null)} />
@@ -435,7 +472,7 @@ function Ticket({ lines, sum, currency, discount, customer, lastAdded, onQty, on
   discount: Discount | null;
   customer: Customer;
   lastAdded: string | null;
-  onQty: (variantId: string, qty: number) => void;
+  onQty: (key: string, qty: number) => void;
   onDiscount: () => void;
   onCustomer: () => void;
   onPark: () => void;
@@ -444,7 +481,7 @@ function Ticket({ lines, sum, currency, discount, customer, lastAdded, onQty, on
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
-    const el = listRef.current?.querySelector(`[data-variant="${lastAdded}"]`);
+    const el = listRef.current?.querySelector(`[data-line="${lastAdded}"]`);
     el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [lastAdded, sum.items]);
 
@@ -465,8 +502,8 @@ function Ticket({ lines, sum, currency, discount, customer, lastAdded, onQty, on
         <AnimatePresence initial={false}>
           {lines.map((l) => (
             <motion.li
-              key={l.variantId}
-              data-variant={l.variantId}
+              key={l.key}
+              data-line={l.key}
               layout
               initial={{ opacity: 0, x: 40, backgroundColor: palette.blush100 }}
               animate={{ opacity: 1, x: 0, backgroundColor: 'rgba(255,255,255,0)' }}
@@ -475,18 +512,22 @@ function Ticket({ lines, sum, currency, discount, customer, lastAdded, onQty, on
               className="overflow-hidden rounded-2xl"
             >
               <div className="flex items-center gap-3 px-1.5 py-2.5">
-                <Thumb src={l.product.images[0]} className="h-12 w-12 rounded-xl" />
+                {l.isCustom ? (
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700"><Tag className="h-5 w-5" /></span>
+                ) : (
+                  <Thumb src={l.image} className="h-12 w-12 rounded-xl" />
+                )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{l.product.name}</p>
-                  <p className="truncate text-xs text-ink/50">{l.variant.name} · {money(l.unit, currency)}</p>
+                  <p className="truncate text-sm font-semibold">{l.name}</p>
+                  <p className="truncate text-xs text-ink/50">{l.detail} · {money(l.unit, currency)}</p>
                   <p className="text-sm font-bold tabular">{money(l.total, currency)}</p>
                 </div>
                 <div className="flex items-center rounded-full bg-ink/[0.04] p-1">
-                  <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => onQty(l.variantId, l.qty - 1)} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm" aria-label="Menos">
+                  <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => onQty(l.key, l.qty - 1)} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm" aria-label="Menos">
                     {l.qty === 1 ? <Trash2 className="h-4 w-4 text-red-500" /> : <Minus className="h-4 w-4" />}
                   </motion.button>
                   <motion.span key={l.qty} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="w-9 text-center font-bold tabular">{l.qty}</motion.span>
-                  <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => onQty(l.variantId, l.qty + 1)} className="grid h-10 w-10 place-items-center rounded-full bg-ink text-white" aria-label="Más"><Plus className="h-4 w-4" /></motion.button>
+                  <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={() => onQty(l.key, l.qty + 1)} className="grid h-10 w-10 place-items-center rounded-full bg-ink text-white" aria-label="Más"><Plus className="h-4 w-4" /></motion.button>
                 </div>
               </div>
             </motion.li>
@@ -496,7 +537,7 @@ function Ticket({ lines, sum, currency, discount, customer, lastAdded, onQty, on
           <li className="flex h-full flex-col items-center justify-center py-16 text-center text-ink/45">
             <motion.span animate={{ y: [0, -6, 0] }} transition={{ duration: 2.4, repeat: Infinity }} className="grid h-16 w-16 place-items-center rounded-3xl bg-blush-50 text-blush-500"><ScanBarcode className="h-7 w-7" /></motion.span>
             <p className="mt-3 font-semibold text-ink/70">Ticket vacío</p>
-            <p className="text-sm">Escanea o toca un producto</p>
+            <p className="text-sm">Escanea, toca un producto o usa Art. común</p>
           </li>
         )}
       </ul>

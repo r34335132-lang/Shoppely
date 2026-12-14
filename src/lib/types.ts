@@ -398,10 +398,15 @@ export interface PosPayment {
   reference?: string;
 }
 
+/** Ítem de catálogo o artículo común (sin variant_id / sin inventario). */
+export type PosSaleItem =
+  | { variant_id: string; quantity: number }
+  | { name: string; unit_price: number; quantity: number };
+
 export interface PosSalePayload {
   channel: 'pos';
   currency: Currency;
-  items: { variant_id: string; quantity: number }[];
+  items: PosSaleItem[];
   customer_name?: string;
   customer_phone?: string;
   payment_method: PaymentMethod;

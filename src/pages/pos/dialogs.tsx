@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, PauseCircle, Printer, Trash2 } from 'lucide-react';
+import { Clock, PauseCircle, Printer, Tag, Trash2 } from 'lucide-react';
 import { useSettings } from '@/hooks/queries';
 import { useOrders } from '@/hooks/admin-queries';
 import { money, paymentMethodLabel, unitPrice } from '@/lib/format';
@@ -9,6 +9,97 @@ import type { AdminProduct, Currency, Variant } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Empty, Field, Modal, NumberPad, Segmented, Sheet, StatusPill, Thumb } from '@/components/panel/kit';
 import type { Customer, Discount, ParkedSale } from './state';
+
+export function CommonItemModal({
+  open, currency, onAdd, onClose,
+}: {
+  open: boolean;
+  currency: Currency;
+  onAdd: (item: { name: string; unit: number; qty: number }) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title="Artículo común" size="md">
+      {open && <CommonItemForm currency={currency} onAdd={(item) => { onAdd(item); onClose(); }} />}
+    </Modal>
+  );
+}
+
+function CommonItemForm({ currency, onAdd }: { currency: Currency; onAdd: (item: { name: string; unit: number; qty: number }) => void }) {
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [qty, setQty] = useState('1');
+  const unit = Number(price) || 0;
+  const quantity = Math.max(1, Math.floor(Number(qty) || 0));
+  const total = Math.round(unit * quantity * 100) / 100;
+  const ready = name.trim().length > 0 && unit > 0;
+
+  return (
+    <div className="space-y-4 pb-2">
+      <p className="rounded-2xl bg-blush-50 px-4 py-3 text-sm text-ink/70">
+        Vende algo que no está en el catálogo: escribe el nombre, el precio y listo. No descuenta inventario.
+      </p>
+      <Field label="Descripción">
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="pfield h-12!"
+          placeholder="Ej. Dulce suelto, reparación, envío…"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && ready) onAdd({ name: name.trim(), unit, qty: quantity });
+          }}
+        />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-3">
+          <Field label={`Precio unitario (${currency})`}>
+            <input
+              value={price}
+              onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))}
+              className="pfield h-12! tabular"
+              inputMode="decimal"
+              placeholder="0.00"
+            />
+          </Field>
+          <Field label="Cantidad">
+            <div className="flex items-center gap-2">
+              {[1, 2, 3, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setQty(String(n))}
+                  className={cn('h-11 flex-1 rounded-2xl text-sm font-bold transition', qty === String(n) ? 'bg-ink text-white' : 'bg-white ring-1 ring-ink/10')}
+                >
+                  {n}
+                </button>
+              ))}
+              <input
+                value={qty}
+                onChange={(e) => setQty(e.target.value.replace(/\D/g, ''))}
+                className="pfield h-11! w-16! text-center tabular"
+                inputMode="numeric"
+              />
+            </div>
+          </Field>
+          <div className="rounded-2xl bg-ink p-4 text-white">
+            <p className="flex items-center gap-2 text-xs text-white/60"><Tag className="h-3.5 w-3.5" /> Total en ticket</p>
+            <p className="mt-1 text-3xl font-bold tabular">{money(total, currency)}</p>
+          </div>
+        </div>
+        <NumberPad value={price} onChange={setPrice} />
+      </div>
+      <button
+        type="button"
+        className="pbtn-pink h-14! w-full text-base"
+        disabled={!ready}
+        onClick={() => onAdd({ name: name.trim(), unit, qty: quantity })}
+      >
+        Agregar al ticket
+      </button>
+    </div>
+  );
+}
 
 export function VariantPicker({ product, currency, rate, inCart, onPick, onClose }: {
   product: AdminProduct | null;
@@ -143,7 +234,7 @@ export function ParkedModal({ open, parked, onRestore, onDrop, onClose }: {
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-50 text-amber-700"><Clock className="h-5 w-5" /></span>
               <button type="button" onClick={() => onRestore(p.id)} className="min-w-0 flex-1 text-left">
                 <p className="truncate font-semibold">{p.customer.name || 'Sin nombre'}</p>
-                <p className="text-xs text-ink/50">{new Date(p.at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })} · {p.cart.reduce((s, l) => s + l.qty, 0)} artículos</p>
+                <p className="text-xs text-ink/50">{new Date(p.at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })} · {p.cart.reduce((s, l) => s + (l.qty || 0), 0)} artículos</p>
               </button>
               <button type="button" onClick={() => onRestore(p.id)} className="pbtn-primary h-10!">Retomar</button>
               <button type="button" onClick={() => onDrop(p.id)} className="grid h-10 w-10 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label="Descartar"><Trash2 className="h-4 w-4" /></button>

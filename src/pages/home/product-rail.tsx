@@ -78,8 +78,9 @@ export function ProductRail({ products }: { products: Product[] }) {
             {products.map((product, i) => (
               <ProductCard key={product.id} product={product} priority={i < 3} className="w-[68vw] shrink-0 sm:w-[300px] lg:w-[340px]" />
             ))}
-            <Link href="/tienda" className="group grid aspect-[3/4] w-[68vw] shrink-0 place-items-center rounded-[28px] bg-ink text-white sm:w-[300px] lg:w-[340px]">
-              <span className="flex flex-col items-center gap-4">
+            <Link href="/tienda" className="group relative grid aspect-[3/4] w-[68vw] shrink-0 place-items-center overflow-hidden rounded-[28px] bg-ink text-white sm:w-[300px] lg:w-[340px]">
+              <img src="/images/shoppely-campaign.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-700 group-hover:scale-105" />
+              <span className="relative flex flex-col items-center gap-4">
                 <span className="grid h-20 w-20 place-items-center rounded-full bg-blush-400 text-ink transition duration-500 group-hover:scale-110 group-hover:rotate-[-45deg]">
                   <ArrowRight className="h-8 w-8" />
                 </span>

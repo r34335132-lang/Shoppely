@@ -21,12 +21,17 @@ export function HeroPanel({ banner }: { banner: Banner }) {
     <section className="relative h-full w-full overflow-hidden bg-blush-100">
       <motion.div style={{ y: imageY }} className="absolute inset-x-0 -top-[20%] h-[120%]">
         <motion.img
-          src={banner.image_url}
+          src={banner.image_url || '/images/editorial-hero.jpg'}
           alt=""
           className="h-full w-full object-cover object-[62%_40%]"
           initial={{ scale: 1.3 }}
           animate={ready ? { scale: 1 } : undefined}
           transition={{ duration: 2.4, ease: EASE }}
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.src.includes('editorial-hero')) return;
+            img.src = '/images/editorial-hero.jpg';
+          }}
         />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-cream via-cream/30 to-transparent sm:bg-gradient-to-r sm:from-cream/95 sm:via-cream/40 sm:to-transparent" />

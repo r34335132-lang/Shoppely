@@ -174,6 +174,31 @@ export function demoCreateOrder(db: DemoDb, p: EnginePayload, opts: EngineOption
 
   for (const line of p.items) {
     if (!line.quantity || line.quantity <= 0) throw new Error('Cantidad inválida');
+
+    // Artículo común: nombre + precio libre, sin inventario.
+    if (!('variant_id' in line) || !line.variant_id) {
+      if (!isPos) throw new Error('Los artículos comunes solo se permiten en el POS');
+      const name = 'name' in line ? String(line.name ?? '').trim() : '';
+      const unit = 'unit_price' in line ? Number(line.unit_price) : NaN;
+      if (!name) throw new Error('El artículo común necesita un nombre');
+      if (!(unit >= 0)) throw new Error('Precio inválido en artículo común');
+      items.push({
+        id: uid(),
+        product_id: null,
+        variant_id: null,
+        product_name: name,
+        variant_name: 'Artículo común',
+        sku: null,
+        image_url: null,
+        quantity: line.quantity,
+        unit_price: unit,
+        line_total: round2(unit * line.quantity),
+        unit_cost_mxn: 0,
+      });
+      subtotal = round2(subtotal + unit * line.quantity);
+      continue;
+    }
+
     const found = findVariant(db, line.variant_id);
     if (!found || !found.variant.active) throw new Error('Un producto del carrito ya no está disponible');
     const { product, variant } = found;
