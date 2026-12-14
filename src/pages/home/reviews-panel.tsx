@@ -10,7 +10,7 @@ import type { Review } from '@/lib/types';
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    <figure className="w-[300px] shrink-0 rounded-[28px] bg-white p-6 text-ink sm:w-[360px]">
+    <figure className="w-[300px] shrink-0 rounded-[28px] bg-white p-6 text-ink shadow-[0_16px_40px_-28px_rgba(255,255,255,0.35)] sm:w-[360px]">
       <Stars value={review.rating} />
       {review.title && <p className="mt-3 font-semibold">{review.title}</p>}
       <blockquote className="mt-2 line-clamp-4 text-sm text-ink/70">“{review.body}”</blockquote>

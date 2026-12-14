@@ -16,7 +16,8 @@ export function ContactPanel() {
   ].filter(Boolean) as { icon: typeof Landmark; title: string; text: string }[];
 
   return (
-    <section className="grain relative flex h-full w-full items-center overflow-hidden bg-blush-200 py-20">
+    <section className="grain relative flex h-full w-full items-center overflow-hidden bg-gradient-to-br from-blush-200 via-blush-100 to-sand-100 py-20">
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-[42%] opacity-30" style={{ backgroundImage: 'url(/images/shoppely-hero.jpg)', backgroundSize: 'cover', backgroundPosition: '70% center' }} aria-hidden />
       <motion.div
         className="pointer-events-none absolute -right-10 top-4 w-[45vw] max-w-[360px] sm:right-[6%] sm:top-[6%]"
         initial={{ rotate: 25, y: -80, opacity: 0 }}
@@ -35,7 +36,7 @@ export function ContactPanel() {
           {methods.map(({ icon: Icon, title, text }, i) => (
             <motion.div
               key={title}
-              className="rounded-[28px] bg-white/80 p-6 backdrop-blur"
+              className="rounded-[28px] bg-white/90 p-6 shadow-[0_18px_40px_-28px_rgba(31,21,25,0.35)] backdrop-blur"
               initial={{ opacity: 0, y: 60, rotate: i % 2 ? 4 : -4 }}
               whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               whileHover={{ y: -8 }}

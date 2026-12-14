@@ -42,7 +42,9 @@ export function Header({ onSearch }: { onSearch: () => void }) {
       >
         <div className={cn(
           'mx-auto mt-3 flex w-[min(1400px,calc(100%-24px))] items-center justify-between rounded-full px-3 py-2 transition-all duration-500 sm:px-5',
-          overHero ? 'bg-white/40 backdrop-blur-md' : 'bg-white/80 shadow-[0_10px_40px_-20px_rgba(20,16,20,0.35)] backdrop-blur-xl',
+          overHero
+            ? 'border border-white/50 bg-white/55 shadow-[0_10px_40px_-24px_rgba(20,16,20,0.35)] backdrop-blur-xl'
+            : 'border border-ink/[0.04] bg-white/85 shadow-[0_14px_44px_-22px_rgba(20,16,20,0.4)] backdrop-blur-xl',
         )}>
           <div className="flex flex-1 items-center gap-1">
             <button type="button" onClick={() => toggleMenu(true)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/5 lg:hidden" aria-label="Abrir menú">

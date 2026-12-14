@@ -127,10 +127,15 @@ export default function CheckoutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-cream pb-24 pt-28">
-      <form onSubmit={submit} className="page-wrap grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+    <div className="relative min-h-screen overflow-hidden bg-cream pb-24 pt-28">
+      <div className="pointer-events-none absolute -left-20 top-20 h-72 w-72 rounded-full bg-blush-200/40 blur-3xl" />
+      <div className="pointer-events-none absolute right-0 top-40 h-80 w-80 rounded-full bg-sand-100/70 blur-3xl" />
+      <form onSubmit={submit} className="page-wrap relative grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="flex flex-col gap-8">
-          <h1 className="display text-[clamp(3rem,7vw,5.5rem)]">Finalizar compra</h1>
+          <div>
+            <p className="eyebrow text-blush-700">Checkout</p>
+            <h1 className="display mt-2 text-[clamp(3rem,7vw,5.5rem)]">Finalizar compra</h1>
+          </div>
 
           <Step n={1} title="Tus datos">
             <div className="grid gap-3 sm:grid-cols-2">

@@ -62,15 +62,17 @@ export default function ProductPage() {
   };
 
   return (
-    <div className="bg-cream pb-24 pt-24">
-      <div className="page-wrap">
+    <div className="relative overflow-hidden bg-cream pb-24 pt-24">
+      <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-blush-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 top-24 h-80 w-80 rounded-full bg-sand-100/70 blur-3xl" />
+      <div className="page-wrap relative">
         <Link href="/tienda" className="inline-flex items-center gap-1 text-sm font-semibold text-ink/60 hover:text-ink">
           <ChevronLeft className="h-4 w-4" /> Tienda
         </Link>
 
         <div className="mt-4 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[36px] bg-blush-100">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[36px] bg-blush-100 shadow-[0_30px_80px_-36px_rgba(31,21,25,0.45)]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
                   key={images[imageIndex]}
@@ -87,9 +89,11 @@ export default function ProductPage() {
                     if (info.offset.x < -60) setImageIndex((i) => (i + 1) % images.length);
                     if (info.offset.x > 60) setImageIndex((i) => (i - 1 + images.length) % images.length);
                   }}
+                  onError={(e) => { e.currentTarget.src = '/images/product-stilllife.jpg'; }}
                 />
               </AnimatePresence>
-              {product.is_new && <span className="absolute left-5 top-5 rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-wider">Nuevo</span>}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-ink/20 to-transparent" />
+              {product.is_new && <span className="absolute left-5 top-5 rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold uppercase tracking-wider shadow-sm">Nuevo</span>}
             </div>
             {images.length > 1 && (
               <div className="mt-3 flex gap-3">

@@ -9,17 +9,27 @@ import { ProductRail } from './product-rail';
 import { ReviewsPanel } from './reviews-panel';
 import { ContactPanel } from './contact-panel';
 
-const FALLBACK_IMAGES = [
-  '/images/editorial-hero.jpg',
+const LOCAL_FALLBACKS = [
+  '/images/shoppely-hero.jpg',
   '/images/editorial-look.jpg',
   '/images/product-stilllife.jpg',
   '/images/ivory-blouse.jpg',
 ];
 
-function withImage(banner: Banner, fallback: string): Banner {
-  const url = banner.image_url?.trim();
-  if (url) return banner;
-  return { ...banner, image_url: fallback };
+/** Si la URL del banner está vacía o apunta a storage roto, usamos foto local. */
+function resolveBanner(banner: Banner, fallback: string, demo: Banner): Banner {
+  const url = banner.image_url?.trim() ?? '';
+  const broken = !url || url === 'null' || url === 'undefined' || url.includes('/undefined');
+  return {
+    ...demo,
+    ...banner,
+    eyebrow: banner.eyebrow?.trim() || demo.eyebrow,
+    title: banner.title?.trim() || demo.title,
+    subtitle: banner.subtitle?.trim() || demo.subtitle,
+    image_url: broken ? fallback : url,
+    cta_label: banner.cta_label?.trim() || demo.cta_label,
+    cta_link: banner.cta_link?.trim() || demo.cta_link,
+  };
 }
 
 export default function HomePage() {
@@ -27,14 +37,20 @@ export default function HomePage() {
   const { data: categories = [] } = useCategories();
   const { data: featured = [] } = useProducts({ featured: true, limit: 10 });
 
-  const hero = withImage(
-    banners.find((b) => b.placement === 'hero') ?? demoBanners[0],
-    FALLBACK_IMAGES[0],
+  const heroDemo = demoBanners[0];
+  const hero = resolveBanner(
+    banners.find((b) => b.placement === 'hero') ?? heroDemo,
+    LOCAL_FALLBACKS[0],
+    heroDemo,
   );
-  const stories = (banners.filter((b) => b.placement === 'story').length
+
+  const storySource = banners.some((b) => b.placement === 'story')
     ? banners.filter((b) => b.placement === 'story')
-    : demoBanners.filter((b) => b.placement === 'story')
-  ).map((banner, i) => withImage(banner, FALLBACK_IMAGES[(i + 1) % FALLBACK_IMAGES.length]));
+    : demoBanners.filter((b) => b.placement === 'story');
+  const storyDemos = demoBanners.filter((b) => b.placement === 'story');
+  const stories = storySource.map((banner, i) =>
+    resolveBanner(banner, LOCAL_FALLBACKS[(i + 1) % LOCAL_FALLBACKS.length], storyDemos[i % storyDemos.length] ?? heroDemo),
+  );
 
   return (
     <>

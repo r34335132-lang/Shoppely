@@ -21,8 +21,9 @@ export default function AccountPage() {
   if (!profile) return null;
 
   return (
-    <div className="min-h-screen bg-cream pb-24 pt-28">
-      <div className="page-wrap">
+    <div className="relative min-h-screen overflow-hidden bg-cream pb-24 pt-28">
+      <div className="pointer-events-none absolute -left-24 top-28 h-72 w-72 rounded-full bg-blush-200/45 blur-3xl" />
+      <div className="page-wrap relative">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow text-blush-700">Mi cuenta</p>

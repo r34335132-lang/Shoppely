@@ -61,7 +61,7 @@ export default function LoginPage({ mode: initialMode = 'in' }: { mode?: 'in' | 
     <div className="grid min-h-screen bg-cream lg:grid-cols-2">
       <div className="relative hidden overflow-hidden lg:block">
         <motion.img
-          src="/images/shoppely-campaign.jpg"
+          src="/images/shoppely-hero.jpg"
           alt=""
           className="absolute inset-0 h-full w-full scale-[1.35] object-cover"
           initial={{ scale: 1.6 }}

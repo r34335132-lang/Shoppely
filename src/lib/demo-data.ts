@@ -137,7 +137,7 @@ export const demoProducts: Product[] = [
 ];
 
 export const demoBanners: Banner[] = [
-  { id: 'b-hero', placement: 'hero', eyebrow: 'Nueva temporada', title: 'Tu estilo, tu brillo', subtitle: 'Ropa, maquillaje y accesorios elegidos con amor para ti.', image_url: '/images/editorial-hero.jpg', cta_label: 'Comprar ahora', cta_link: '/tienda', theme: 'light', sort_order: 0 },
+  { id: 'b-hero', placement: 'hero', eyebrow: 'Nueva temporada', title: 'Tu estilo, tu brillo', subtitle: 'Ropa, maquillaje y accesorios elegidos con amor para ti.', image_url: '/images/shoppely-hero.jpg', cta_label: 'Comprar ahora', cta_link: '/tienda', theme: 'light', sort_order: 0 },
   { id: 'b-1', placement: 'story', eyebrow: 'Colección noche', title: 'Vestidos que se mueven contigo', subtitle: 'Telas fluidas y colores intensos para tus momentos especiales.', image_url: '/images/editorial-look.jpg', cta_label: 'Ver ropa', cta_link: '/tienda?categoria=ropa', theme: 'dark', sort_order: 1 },
   { id: 'b-2', placement: 'story', eyebrow: 'Beauty edit', title: 'Color que enamora', subtitle: 'Labiales cremosos, rubores jugosos y skincare que ilumina.', image_url: '/images/product-stilllife.jpg', cta_label: 'Ver maquillaje', cta_link: '/tienda?categoria=maquillaje', theme: 'pink', sort_order: 2 },
   { id: 'b-3', placement: 'story', eyebrow: 'Básicos con alma', title: 'Lino, luz y suavidad', subtitle: 'Prendas ligeras para todos los días.', image_url: '/images/ivory-blouse.jpg', cta_label: 'Ver blusas', cta_link: '/tienda?categoria=ropa', theme: 'light', sort_order: 3 },
