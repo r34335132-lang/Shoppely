@@ -5,6 +5,8 @@ import type { Banner } from '@/lib/types';
 import { HeroPanel } from './hero-panel';
 import { StoryPanel } from './story-panel';
 import { CategoriesPanel } from './categories-panel';
+import { ShopFast } from './shop-fast';
+import { ViralFeed } from './viral-feed';
 import { ProductRail } from './product-rail';
 import { ReviewsPanel } from './reviews-panel';
 import { ContactPanel } from './contact-panel';
@@ -16,7 +18,6 @@ const LOCAL_FALLBACKS = [
   '/images/ivory-blouse.jpg',
 ];
 
-/** Si la URL del banner está vacía o apunta a storage roto, usamos foto local. */
 function resolveBanner(banner: Banner, fallback: string, demo: Banner): Banner {
   const url = banner.image_url?.trim() ?? '';
   const broken = !url || url === 'null' || url === 'undefined' || url.includes('/undefined');
@@ -36,6 +37,7 @@ export default function HomePage() {
   const { data: banners = demoBanners } = useBanners();
   const { data: categories = [] } = useCategories();
   const { data: featured = [] } = useProducts({ featured: true, limit: 10 });
+  const { data: trending = [] } = useProducts({ sort: 'rating', limit: 8 });
 
   const heroDemo = demoBanners[0];
   const hero = resolveBanner(
@@ -52,6 +54,8 @@ export default function HomePage() {
     resolveBanner(banner, LOCAL_FALLBACKS[(i + 1) % LOCAL_FALLBACKS.length], storyDemos[i % storyDemos.length] ?? heroDemo),
   );
 
+  const feedProducts = (trending.length ? trending : featured).slice(0, 8);
+
   return (
     <>
       <ScrollStack overlapNext>
@@ -62,7 +66,12 @@ export default function HomePage() {
         {categories.length > 0 && <CategoriesPanel categories={categories} />}
       </ScrollStack>
 
-      <ProductRail products={featured} />
+      <div className="relative z-20 -mt-[100svh] bg-cream">
+        <ShopFast categories={categories} />
+        <ViralFeed products={feedProducts} />
+      </div>
+
+      <ProductRail products={featured} overlap={false} />
 
       <div className="relative z-20 -mt-[100svh]">
         <ScrollStack>

@@ -62,12 +62,12 @@ export default function ProductPage() {
   };
 
   return (
-    <div className="relative overflow-hidden bg-cream pb-24 pt-24">
+    <div className="relative overflow-hidden bg-cream pb-36 pt-24 lg:pb-24">
       <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-blush-200/50 blur-3xl" />
       <div className="pointer-events-none absolute -right-16 top-24 h-80 w-80 rounded-full bg-sand-100/70 blur-3xl" />
       <div className="page-wrap relative">
         <Link href="/tienda" className="inline-flex items-center gap-1 text-sm font-semibold text-ink/60 hover:text-ink">
-          <ChevronLeft className="h-4 w-4" /> Tienda
+          <ChevronLeft className="h-4 w-4" /> Volver a la tienda
         </Link>
 
         <div className="mt-4 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
@@ -156,7 +156,13 @@ export default function ProductPage() {
               )}
             </AnimatePresence>
 
-            <div className="mt-8 flex gap-3">
+            {product.variants.length > 1 && (
+              <p className="mt-6 rounded-2xl bg-blush-50 px-4 py-3 text-sm text-ink/70">
+                Elige tu {optionLabel.toLowerCase()} y toca <b>Llevar ahora</b>. Así de fácil.
+              </p>
+            )}
+
+            <div className="mt-8 hidden gap-3 lg:flex">
               <div className="flex items-center rounded-full bg-white">
                 <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-14 w-12 place-items-center" aria-label="Menos"><Minus className="h-4 w-4" /></button>
                 <span className="w-8 text-center font-bold">{qty}</span>
@@ -167,9 +173,9 @@ export default function ProductPage() {
                 whileTap={{ scale: 0.96 }}
                 disabled={!variant || variant.stock === 0}
                 onClick={addToCart}
-                className="btn-dark flex-1 py-4 text-base"
+                className="btn-pink flex-1 py-4 text-base"
               >
-                {variant && variant.stock > 0 ? 'Agregar a mi bolsa' : 'Agotado'}
+                {variant && variant.stock > 0 ? `Llevar ahora · ${format(price)}` : 'Agotado'}
               </motion.button>
               <motion.button
                 type="button"
@@ -254,6 +260,29 @@ export default function ProductPage() {
             </div>
           </section>
         )}
+      </div>
+
+      {/* Barra fija estilo TikTok Shop: precio + llevar, siempre a la mano en celular. */}
+      <div className="fixed inset-x-0 bottom-[4.75rem] z-30 border-t border-ink/5 bg-cream/95 px-3 py-2 backdrop-blur-xl lg:hidden">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 pl-1">
+            <p className="truncate text-xs text-ink/50">{variant?.name ?? product.name}</p>
+            <p className="text-lg font-bold tabular">{format(price)}</p>
+          </div>
+          <div className="flex items-center rounded-full bg-white">
+            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-11 w-10 place-items-center" aria-label="Menos"><Minus className="h-4 w-4" /></button>
+            <span className="w-6 text-center text-sm font-bold">{qty}</span>
+            <button type="button" onClick={() => setQty((q) => Math.min(variant?.stock ?? 1, q + 1))} className="grid h-11 w-10 place-items-center" aria-label="Más"><Plus className="h-4 w-4" /></button>
+          </div>
+          <button
+            type="button"
+            disabled={!variant || variant.stock === 0}
+            onClick={addToCart}
+            className="btn-pink h-12! shrink-0 px-5! text-sm!"
+          >
+            {variant && variant.stock > 0 ? 'Llevar' : 'Agotado'}
+          </button>
+        </div>
       </div>
     </div>
   );

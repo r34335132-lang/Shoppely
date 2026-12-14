@@ -63,6 +63,9 @@ export function Header({ onSearch }: { onSearch: () => void }) {
           </Link>
 
           <div className="flex flex-1 items-center justify-end gap-1">
+            <Link href="/tienda" className="btn-pink mr-1 hidden h-10! px-4! text-xs! lg:inline-flex">
+              Comprar
+            </Link>
             <CurrencyToggle className="mr-1 hidden sm:flex" />
             <IconButton label="Buscar" onClick={onSearch}><Search className="h-[18px] w-[18px]" /></IconButton>
             {isStaff && (

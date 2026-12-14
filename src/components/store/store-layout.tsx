@@ -3,6 +3,7 @@ import { useLocation } from 'wouter';
 import { Header } from './header';
 import { Footer } from './footer';
 import { SearchOverlay } from './search-overlay';
+import { ShopDock } from './shop-dock';
 import { WhatsAppFab } from './social';
 import { PendingPaymentReminder } from './pending-payment';
 import { Intro } from '@/components/brand/intro';
@@ -39,6 +40,7 @@ export function StoreLayout({ children, footer = true }: { children: ReactNode; 
       </main>
       {footer && <Footer />}
       <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <ShopDock onSearch={openSearch} />
       <WhatsAppFab />
       <PendingPaymentReminder ready={introDone} />
     </IntroContext.Provider>

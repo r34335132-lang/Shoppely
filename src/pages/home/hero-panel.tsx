@@ -99,13 +99,15 @@ export function HeroPanel({ banner }: { banner: Banner }) {
           <p className="mt-5 max-w-md text-base text-ink/70 sm:text-lg">{subtitle}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={banner.cta_link ?? '/tienda'} className="btn-dark group py-4 pl-7 pr-5 text-base shadow-[0_18px_40px_-18px_rgba(31,21,25,0.55)]">
-              {banner.cta_label ?? 'Comprar ahora'}
+              {banner.cta_label ?? 'Empieza a comprar'}
               <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition group-hover:translate-x-1">
                 <ArrowRight className="h-4 w-4" />
               </span>
             </Link>
+            <Link href="/tienda?categoria=maquillaje" className="btn-pink py-4 text-base shadow-sm">Ver maquillaje</Link>
             <Link href="/tienda?orden=new" className="btn-light py-4 text-base shadow-sm">Lo nuevo</Link>
           </div>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">3 pasos · elige · lleva · paga</p>
         </motion.div>
       </motion.div>
 

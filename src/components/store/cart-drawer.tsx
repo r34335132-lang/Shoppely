@@ -76,8 +76,8 @@ export function CartDrawer() {
                     <ShoppingBag className="h-10 w-10 text-blush-600" />
                   </motion.div>
                   <p className="mt-5 text-lg font-semibold">Tu bolsa está vacía</p>
-                  <p className="mt-1 text-sm text-ink/55">Descubre lo nuevo y llénala de cosas bonitas.</p>
-                  <Link href="/tienda" onClick={close} className="btn-dark mt-6">Ir a la tienda</Link>
+                  <p className="mt-1 text-sm text-ink/55">Toca “Llevar ahora” en cualquier producto y aparece aquí.</p>
+                  <Link href="/tienda" onClick={close} className="btn-pink mt-6">Empezar a comprar</Link>
                 </div>
               ) : (
                 <ul className="flex flex-col gap-3">
@@ -127,8 +127,11 @@ export function CartDrawer() {
                 <p className="mt-1 text-xs text-ink/45">
                   Envío y cupones se calculan al pagar.{!profile && ' Te pediremos iniciar sesión para guardar tu pedido.'}
                 </p>
-                <Link href="/checkout" onClick={close} className="btn-dark mt-4 w-full py-4 text-base">
-                  Pagar ahora
+                <Link href="/checkout" onClick={close} className="btn-pink mt-4 w-full py-4 text-base">
+                  Ir a pagar · {format(subtotal)}
+                </Link>
+                <Link href="/tienda" onClick={close} className="mt-2 block text-center text-sm font-semibold text-ink/55 hover:text-ink">
+                  Seguir comprando
                 </Link>
               </div>
             )}

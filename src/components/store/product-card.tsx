@@ -50,9 +50,10 @@ export function ProductCard({ product, className, priority = false }: { product:
 
   const quickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!singleVariant) return;
     add(product, singleVariant);
-    toast.success(`${product.name} agregado`, { action: { label: 'Ver carrito', onClick: open } });
+    toast.success('¡Listo! Ya está en tu bolsa', { action: { label: 'Ver bolsa', onClick: open } });
   };
 
   return (
@@ -85,7 +86,7 @@ export function ProductCard({ product, className, priority = false }: { product:
             />
           )}
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/25 via-ink/5 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/55 via-ink/10 to-transparent" />
 
           <div className="absolute left-3 top-3 flex flex-col gap-1.5">
             {product.is_new && <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm backdrop-blur">Nuevo</span>}
@@ -105,14 +106,19 @@ export function ProductCard({ product, className, priority = false }: { product:
             </motion.span>
           </motion.button>
 
+          {/* CTA siempre visible en móvil (estilo TikTok Shop); en desktop también aparece al hover. */}
           {stock > 0 && (
-            <div className="absolute inset-x-3 bottom-3 translate-y-0 transition-transform duration-500 lg:translate-y-[130%] lg:group-hover:translate-y-0">
+            <div className="absolute inset-x-3 bottom-3">
               {singleVariant ? (
-                <button type="button" onClick={quickAdd} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur transition hover:bg-ink hover:text-white">
-                  <Plus className="h-4 w-4" /> Agregar
+                <button
+                  type="button"
+                  onClick={quickAdd}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-xs font-bold uppercase tracking-wider text-ink shadow-md transition hover:bg-ink hover:text-white"
+                >
+                  <Plus className="h-4 w-4" /> Llevar ahora
                 </button>
               ) : (
-                <span className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider shadow-sm backdrop-blur">
+                <span className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-3 text-xs font-bold uppercase tracking-wider shadow-md backdrop-blur">
                   Elegir {product.variants[0]?.size ? 'talla' : 'tono'}
                 </span>
               )}
@@ -139,7 +145,7 @@ export function ProductCard({ product, className, priority = false }: { product:
                 <span className="text-ink/35">({product.rating_count})</span>
               </p>
             ) : (
-              <span />
+              <span className="text-[11px] font-semibold text-blush-700">Popular ahora</span>
             )}
             {swatches.length > 0 && (
               <div className="flex items-center gap-1" aria-hidden="true">

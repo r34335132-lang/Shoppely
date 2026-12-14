@@ -9,7 +9,7 @@ import type { Product } from '@/lib/types';
  * Sección fija donde el scroll vertical mueve los productos de lado.
  * Al final se encoge para que la siguiente sección la cubra, igual que los paneles.
  */
-export function ProductRail({ products }: { products: Product[] }) {
+export function ProductRail({ products, overlap = true }: { products: Product[]; overlap?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -55,7 +55,7 @@ export function ProductRail({ products }: { products: Product[] }) {
   const shade = useTransform(scrollYProgress, (p) => 0.6 * leave(p));
 
   return (
-    <section ref={sectionRef} className="relative z-10 -mt-[100svh]" style={{ height: size.vh * 2 + size.distance }}>
+    <section ref={sectionRef} className={overlap ? 'relative z-10 -mt-[100svh]' : 'relative z-10'} style={{ height: size.vh * 2 + size.distance }}>
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <motion.div style={{ scale, borderRadius: radius }} className="relative flex h-full w-full origin-[50%_30%] flex-col justify-center overflow-hidden bg-blush-50">
           <motion.p

@@ -12,7 +12,7 @@ export function WhatsAppFab() {
       href={whatsappLink(settings.whatsapp, '¡Hola Shoppely! Quiero información 💕')}
       target="_blank"
       rel="noreferrer"
-      className="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,0.7)]"
+      className="fixed bottom-24 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,0.7)] lg:bottom-5 lg:right-5"
       initial={{ scale: 0, rotate: -90 }}
       animate={{ scale: 1, rotate: 0 }}
       transition={{ delay: 1.2, type: 'spring', stiffness: 260, damping: 18 }}

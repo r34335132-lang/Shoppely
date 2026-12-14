@@ -43,17 +43,17 @@ export default function CatalogPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-cream pb-24 pt-28">
+    <div className="relative min-h-screen overflow-hidden bg-cream pb-32 pt-28">
       <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-blush-200/50 blur-3xl" />
       <div className="pointer-events-none absolute -right-16 top-40 h-80 w-80 rounded-full bg-sand-100/80 blur-3xl" />
 
       <div className="page-wrap relative">
         <motion.p key={`eyebrow-${category}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="eyebrow text-blush-700">
-          {current ? 'Categoría' : 'Tienda'}
+          {current ? 'Categoría' : 'Compra fácil'}
         </motion.p>
         <SplitReveal key={category} as="h1" text={current?.name ?? 'Toda la tienda'} className="display mt-2 text-[clamp(3rem,9vw,8rem)]" />
         <p className="mt-3 max-w-lg text-ink/60">
-          {current?.description ?? 'Piezas elegidas con cariño: ropa, beauty y accesorios para verte y sentirte increíble.'}
+          {current?.description ?? 'Toca una categoría, elige tu favorito y dale a “Llevar ahora”. En 3 pasos lo tienes en tu bolsa.'}
         </p>
 
         <div className="sticky top-20 z-30 -mx-2 mt-8 flex flex-col gap-3 rounded-[28px] bg-cream/85 p-2 shadow-[0_12px_40px_-28px_rgba(31,21,25,0.35)] backdrop-blur-xl md:flex-row md:items-center md:justify-between">
